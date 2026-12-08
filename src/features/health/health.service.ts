@@ -2,7 +2,7 @@ import packageJson from '../../../package.json'
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 
-const DATABASE_TIMEOUT_MS = 2_000
+const DATABASE_TIMEOUT_MS = 10_000
 
 type HealthEnvironment = 'development' | 'staging' | 'production'
 
@@ -25,8 +25,7 @@ async function checkDatabase() {
 
   try {
     await Promise.race([
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (prisma as any).$queryRaw`SELECT 1`,
+      prisma.$runCommandRaw({ ping: 1 }),
       new Promise<never>((_, reject) => {
         timeout = setTimeout(() => reject(new Error('Health check database timeout')), DATABASE_TIMEOUT_MS)
         timeout.unref?.()

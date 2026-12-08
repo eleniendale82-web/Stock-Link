@@ -36,8 +36,24 @@ model Business {
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
   products    Product[]
+  locations   BusinessLocation[]
 
   @@map("businesses")
+}
+
+model BusinessLocation {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  businessId String   @db.ObjectId
+  name       String
+  address    String
+  phone      String
+  city       String?
+  country    String?
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([businessId])
+  @@map("business_locations")
 }
 
 model Product {
